@@ -63,21 +63,20 @@ public class VehicleController : ControllerBase
     {
         const string sql = @"
             SELECT
-                da.VehicleNo,
+                d.VehicleNo,
                 da.DriverID,
                 d.DriverName,
-                v.VehicleGroup,
+                d.VehicleGroup,
                 vg.LookupDescription AS VehicleGroupName,
-                v.VehicleType,
+                d.VehicleType,
                 vt.LookupDescription AS VehicleTypeName,
                 da.CurrentLat AS CurrentLatitude,
                 da.CurrentLong AS CurrentLongitude,
                 da.DutyOnDate
             FROM [Operation].[DriverActivity] da
             INNER JOIN [Master].[Driver] d ON da.DriverID = d.DriverID
-            INNER JOIN [Master].[Vehicle] v ON da.VehicleNo = v.VehicleNo
-            LEFT JOIN [Config].[Lookup] vg ON v.VehicleGroup = vg.LookupID
-            LEFT JOIN [Config].[Lookup] vt ON v.VehicleType = vt.LookupID
+            LEFT JOIN [Config].[Lookup] vg ON d.VehicleGroup = vg.LookupID
+            LEFT JOIN [Config].[Lookup] vt ON d.VehicleType = vt.LookupID
             WHERE da.IsOnDuty = 1 AND da.IsLogIn = 1";
 
         var result = await _context.Database
