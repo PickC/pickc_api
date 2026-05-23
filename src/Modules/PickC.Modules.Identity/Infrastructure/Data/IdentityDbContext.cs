@@ -13,6 +13,7 @@ public class IdentityDbContext : DbContext
     public DbSet<CustomerLogin> CustomerLogins => Set<CustomerLogin>();
     public DbSet<DriverCredential> DriverCredentials => Set<DriverCredential>();
     public DbSet<DriverActivity> DriverActivities => Set<DriverActivity>();
+    public DbSet<DriverActivityLog> DriverActivityLogs => Set<DriverActivityLog>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

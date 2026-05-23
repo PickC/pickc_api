@@ -26,6 +26,7 @@ public static class IdentityModule
         // Services
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IDriverLocationService, DriverLocationService>();
         services.AddScoped<IOtpService, OtpService>();
 
         // Repositories
