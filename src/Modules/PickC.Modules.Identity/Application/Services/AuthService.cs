@@ -1,5 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using PickC.Modules.Identity.Application.DTOs;
@@ -15,25 +16,55 @@ public class AuthService : IAuthService
     private readonly IdentityDbContext _context;
     private readonly IJwtTokenService _jwtTokenService;
     private readonly JwtSettings _jwtSettings;
+    private readonly ICustomerPasswordHasher _customerPasswordHasher;
 
     public AuthService(
         IdentityDbContext context,
         IJwtTokenService jwtTokenService,
-        IOptions<JwtSettings> jwtSettings)
+        IOptions<JwtSettings> jwtSettings,
+        ICustomerPasswordHasher customerPasswordHasher)
     {
         _context = context;
         _jwtTokenService = jwtTokenService;
         _jwtSettings = jwtSettings.Value;
+        _customerPasswordHasher = customerPasswordHasher;
     }
 
     public async Task<LoginResponseDto?> LoginCustomerAsync(
         string mobileNo, string password, decimal? latitude, decimal? longitude)
     {
         var customer = await _context.CustomerCredentials
-            .FirstOrDefaultAsync(c => c.MobileNo == mobileNo && c.Password == password);
+            .FirstOrDefaultAsync(c => c.MobileNo == mobileNo);
 
-        if (customer is null)
+        if (customer is null || string.IsNullOrWhiteSpace(password))
             return null;
+
+        if (customer.PasswordHash is not null)
+        {
+            var verificationResult = _customerPasswordHasher.VerifyPassword(
+                customer.PasswordHash, password);
+
+            if (verificationResult is not (PasswordVerificationResult.Success
+                or PasswordVerificationResult.SuccessRehashNeeded))
+            {
+                return null;
+            }
+        }
+        else
+        {
+            // Keep the legacy comparison in SQL so the configured SQL Server
+            // collation continues to define password equality. Requiring the
+            // hash to remain NULL prevents fallback if a hash is present by the
+            // time the legacy comparison is evaluated.
+            if (string.IsNullOrWhiteSpace(customer.Password)
+                || !await _context.CustomerCredentials.AnyAsync(c =>
+                    c.MobileNo == mobileNo
+                    && c.PasswordHash == null
+                    && c.Password == password))
+            {
+                return null;
+            }
+        }
 
         // Upsert Operation.CustomerLogin
         var session = await _context.CustomerLogins

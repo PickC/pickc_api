@@ -7,6 +7,7 @@ using PickC.Modules.Billing.Infrastructure.Data;
 using PickC.Modules.Booking.Infrastructure.Data;
 using PickC.Modules.Identity.Infrastructure.Data;
 using PickC.Modules.Master.Infrastructure.Data;
+using PickC.Modules.Reports.Infrastructure.Data;
 using PickC.Modules.Trip.Infrastructure.Data;
 
 namespace PickC.IntegrationTests;
@@ -37,6 +38,7 @@ public class PickCApiFactory : WebApplicationFactory<Program>
             RemoveService<TripDbContext>(services);
             RemoveService<BillingDbContext>(services);
             RemoveService<IdentityDbContext>(services);
+            RemoveService<ReportsDbContext>(services);
 
             // Re-register all DbContexts with InMemory provider
             services.AddDbContext<MasterDbContext>(options =>
@@ -49,6 +51,8 @@ public class PickCApiFactory : WebApplicationFactory<Program>
                 options.UseInMemoryDatabase("BillingTestDb"));
             services.AddDbContext<IdentityDbContext>(options =>
                 options.UseInMemoryDatabase("IdentityTestDb"));
+            services.AddDbContext<ReportsDbContext>(options =>
+                options.UseInMemoryDatabase("ReportsTestDb"));
         });
     }
 

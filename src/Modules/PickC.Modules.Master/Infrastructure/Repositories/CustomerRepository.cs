@@ -78,44 +78,4 @@ public class CustomerRepository : ICustomerRepository
                 s.SetProperty(c => c.Password, newPassword), ct) > 0;
     }
 
-    public async Task<bool> SaveOtpAsync(string mobileNo, string otp, DateTime sentAt, CancellationToken ct = default)
-    {
-        var existing = await _context.Customers
-            .FirstOrDefaultAsync(c => c.MobileNo == mobileNo, ct);
-
-        if (existing is null)
-        {
-            _context.Customers.Add(new Customer
-            {
-                MobileNo = mobileNo,
-                OTP = otp,
-                OTPSendDate = sentAt,
-                IsOTPVerified = false,
-                CreatedOn = sentAt
-            });
-        }
-        else
-        {
-            existing.OTP = otp;
-            existing.OTPSendDate = sentAt;
-            existing.IsOTPVerified = false;
-            existing.OTPVerifiedDate = null;
-        }
-
-        return await _context.SaveChangesAsync(ct) > 0;
-    }
-
-    public async Task<bool> VerifyOtpAsync(string mobileNo, string otp, DateTime verifiedAt, CancellationToken ct = default)
-    {
-        var customer = await _context.Customers
-            .FirstOrDefaultAsync(c => c.MobileNo == mobileNo, ct);
-
-        if (customer is null || customer.OTP != otp)
-            return false;
-
-        customer.IsOTPVerified = true;
-        customer.OTPVerifiedDate = verifiedAt;
-
-        return await _context.SaveChangesAsync(ct) > 0;
-    }
 }

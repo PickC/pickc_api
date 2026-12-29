@@ -15,6 +15,8 @@ public class IdentityDbContext : DbContext
     public DbSet<DriverActivity> DriverActivities => Set<DriverActivity>();
     public DbSet<DriverActivityLog> DriverActivityLogs => Set<DriverActivityLog>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<PhoneOtpChallenge> PhoneOtpChallenges => Set<PhoneOtpChallenge>();
+    public DbSet<SignupVerificationGrant> SignupVerificationGrants => Set<SignupVerificationGrant>();
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

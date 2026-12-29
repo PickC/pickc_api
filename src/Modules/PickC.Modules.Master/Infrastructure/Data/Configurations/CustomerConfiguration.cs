@@ -13,6 +13,10 @@ public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.HasKey(c => c.MobileNo);
         builder.Property(c => c.MobileNo).HasMaxLength(20);
         builder.Property(c => c.Password).HasMaxLength(15).IsRequired();
+        builder.Property(c => c.PasswordHash)
+            .HasColumnType("nvarchar(512)")
+            .HasMaxLength(512)
+            .IsRequired(false);
         builder.Property(c => c.Name).HasMaxLength(100).IsRequired();
         builder.Property(c => c.EmailID).HasMaxLength(100).IsRequired();
         builder.Property(c => c.DeviceID).HasMaxLength(200).IsRequired();

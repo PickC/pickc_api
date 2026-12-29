@@ -10,6 +10,4 @@ public interface ICustomerRepository
     Task<bool> DeleteAsync(string mobileNo, CancellationToken ct = default);
     Task<bool> UpdateDeviceIdAsync(string mobileNo, string deviceId, CancellationToken ct = default);
     Task<bool> UpdatePasswordAsync(string mobileNo, string newPassword, CancellationToken ct = default);
-    Task<bool> SaveOtpAsync(string mobileNo, string otp, DateTime sentAt, CancellationToken ct = default);
-    Task<bool> VerifyOtpAsync(string mobileNo, string otp, DateTime verifiedAt, CancellationToken ct = default);
 }

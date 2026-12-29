@@ -1,14 +1,26 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace PickC.Modules.Identity.Application.DTOs;
 
-public class OtpSendRequest
+/// <summary>Requests OTP delivery for a customer or driver mobile number.</summary>
+public sealed record OtpSendRequest
 {
-    public string MobileNo { get; set; } = string.Empty;
-    public string UserType { get; set; } = string.Empty; // CUSTOMER or DRIVER
+    [Required]
+    public string MobileNo { get; init; } = string.Empty;
+
+    [Required]
+    public string UserType { get; init; } = string.Empty;
 }
 
-public class OtpVerifyRequest
+/// <summary>Requests verification of a persisted customer signup OTP challenge.</summary>
+public sealed record OtpVerifyRequest
 {
-    public string MobileNo { get; set; } = string.Empty;
-    public string Otp { get; set; } = string.Empty;
-    public string UserType { get; set; } = string.Empty;
+    [Required]
+    public string MobileNo { get; init; } = string.Empty;
+
+    [Required]
+    public string Otp { get; init; } = string.Empty;
+
+    [Required]
+    public string UserType { get; init; } = string.Empty;
 }
